@@ -5,6 +5,7 @@ use trouble_example_apps::ble_scanner;
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), std::io::Error> {
     env_logger::init();
+    defmt2log::init_from_current_exe();
     let dev = match std::env::args().collect::<Vec<_>>()[..] {
         [_] => 0,
         [_, ref s] => s.parse::<u16>().expect("Could not parse device number"),
@@ -16,4 +17,9 @@ async fn main() -> Result<(), std::io::Error> {
     let controller = ExternalController::<_, 8>::new(transport);
     ble_scanner::run(controller).await;
     Ok(())
+}
+
+#[defmt::panic_handler]
+fn defmt_panic() -> ! {
+    panic!()
 }
